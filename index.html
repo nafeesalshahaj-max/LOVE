@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Little Surprise For You</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Dancing Script, Playfair Display, Quicksand -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        script: ['"Dancing Script"', 'cursive'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Quicksand"', 'sans-serif'],
+                    },
+                    colors: {
+                        blush: {
+                            50: '#fff5f7',
+                            100: '#ffe8ed',
+                            200: '#ffd1dc',
+                            300: '#ffb0c4',
+                            400: '#f47292',
+                            500: '#e04f75',
+                        },
+                        cream: {
+                            50: '#fffdfb',
+                            100: '#fdf7f0',
+                            200: '#f7ebdc',
+                            300: '#ebd8c3',
+                        },
+                        rosegold: {
+                            400: '#d48c93',
+                            500: '#b76e79',
+                            600: '#9e5460',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Background warm romantic gradient */
+        body {
+            background: radial-gradient(circle at 20% 20%, #fff0f3 0%, #fde2e4 35%, #f9dcc4 75%, #f8edeb 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: 'Quicksand', sans-serif;
+            color: #4a3538;
+        }
+
+        /* Floating pastel hearts background */
+        .bg-hearts {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -10vh;
+            opacity: 0;
+            animation: floatUp linear infinite;
+            filter: drop-shadow(0 2px 6px rgba(224, 79, 117, 0.15));
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.45;
+            }
+            85% {
+                opacity: 0.35;
+            }
+            100% {
+                transform: translateY(-120vh) translateX(var(--sway, 30px)) rotate(360deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* Soft ambient glow */
+        .ambient-glow {
+            position: fixed;
+            width: 60vw;
+            height: 60vw;
+            max-width: 600px;
+            max-height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.65) 0%, rgba(255, 228, 230, 0) 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Envelope gentle bobbing */
+        .envelope-float {
+            animation: gentleBob 4s ease-in-out infinite;
+        }
+
+        .envelope-float.opened {
+            animation: none;
+        }
+
+        @keyframes gentleBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* 3D Envelope Construction */
+        .envelope-stage {
+            perspective: 1200px;
+            width: 100%;
+            max-width: 360px;
+            aspect-ratio: 360 / 240;
+            position: relative;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+        }
+
+        .envelope-back {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, #f3e4d3 0%, #e9d5c0 100%);
+            border-radius: 12px;
+            box-shadow: 0 22px 45px -12px rgba(135, 76, 88, 0.28), 0 8px 20px -8px rgba(135, 76, 88, 0.15);
+            z-index: 1;
+        }
+
+        /* Inner letter peek */
+        .envelope-letter-peek {
+            position: absolute;
+            left: 6%;
+            right: 6%;
+            bottom: 8%;
+            height: 82%;
+            background: #fffdfb;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            z-index: 2;
+            transition: transform 0.9s cubic-bezier(0.34, 1.25, 0.64, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 18px;
+            border: 1px solid #f7ebdc;
+        }
+
+        .envelope-wrapper.open .envelope-letter-peek {
+            transform: translateY(-68%);
+        }
+
+        /* Left & Right & Bottom Flaps */
+        .envelope-front-left {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #fdf7f0 0%, #f5e6d8 100%);
+            clip-path: polygon(0 0, 52% 52%, 0 100%);
+            border-radius: 12px;
+            z-index: 3;
+        }
+
+        .envelope-front-right {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(225deg, #fdf7f0 0%, #f2e0ce 100%);
+            clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+            border-radius: 12px;
+            z-index: 3;
+        }
+
+        .envelope-front-bottom {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, #f9efe3 0%, #fdf7f0 65%, #f5e6d8 100%);
+            clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+            border-radius: 12px;
+            z-index: 4;
+            filter: drop-shadow(0 -2px 4px rgba(135, 76, 88, 0.08));
+        }
+
+        /* Top Flap */
+        .envelope-flap {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, #fffdfb 0%, #f5e6d6 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 56%);
+            transform-origin: top center;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s 0.35s;
+            z-index: 5;
+            border-radius: 12px;
+            filter: drop-shadow(0 4px 6px rgba(135, 76, 88, 0.12));
+        }
+
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+
+        /* Glossy Rose-Gold / Crimson Wax Seal */
+        .wax-seal {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 30%, #e88d99 0%, #c85266 35%, #9e2d43 75%, #7a1c2f 100%);
+            box-shadow:
+                0 6px 18px rgba(122, 28, 47, 0.45),
+                inset 0 2px 5px rgba(255, 220, 225, 0.55),
+                inset 0 -3px 6px rgba(80, 10, 25, 0.6);
+            z-index: 6;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease, box-shadow 0.3s ease;
+            border: 2px solid rgba(255, 230, 235, 0.25);
+        }
+
+        .wax-seal::before {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 215, 220, 0.4);
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+        }
+
+        .wax-seal:hover {
+            transform: translate(-50%, -50%) scale(1.09);
+            box-shadow:
+                0 10px 26px rgba(158, 45, 67, 0.55),
+                0 0 20px rgba(244, 114, 146, 0.4),
+                inset 0 2px 5px rgba(255, 220, 225, 0.65);
+        }
+
+        .wax-seal:active {
+            transform: translate(-50%, -50%) scale(0.96);
+        }
+
+        .envelope-wrapper.open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(1.3);
+            pointer-events: none;
+        }
+
+        /* Pulsing text prompt */
+        .pulse-soft {
+            animation: pulseSoft 2.4s ease-in-out infinite;
+        }
+
+        @keyframes pulseSoft {
+            0%, 100% { opacity: 0.65; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-2px); }
+        }
+
+        /* Confetti burst particle */
+        .burst-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            will-change: transform, opacity;
+        }
+
+        /* Letter Reveal Card Animation */
+        .reveal-card {
+            background: rgba(255, 253, 251, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(235, 216, 195, 0.8);
+            box-shadow: 0 25px 60px -15px rgba(135, 76, 88, 0.25), 0 0 0 6px rgba(255, 255, 255, 0.45);
+            transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal-card.hidden-state {
+            opacity: 0;
+            transform: translateY(40px) scale(0.94);
+            pointer-events: none;
+        }
+
+        .reveal-card.visible-state {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Smooth custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(183, 110, 121, 0.35);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-center p-4 sm:p-6 select-none">
+
+    <!-- Ambient Warm Lighting & Floating Hearts -->
+    <div class="ambient-glow"></div>
+    <div id="bgHearts" class="bg-hearts"></div>
+
+    <!-- Subtle Top-Right Customize Button -->
+    <div class="fixed top-4 right-4 z-40 flex items-center gap-2">
+        <button id="openCustomizeBtn" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/75 hover:bg-white text-rosegold-600 text-xs sm:text-sm font-semibold shadow-sm border border-blush-200/80 backdrop-blur-md transition-all hover:shadow-md active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+            </svg>
+            <span>Customize / Add Your Video</span>
+        </button>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center justify-center min-h-[82vh]">
+
+        <!-- =========================================
+             1. SEALED ENVELOPE VIEW (INITIAL SCREEN)
+             ========================================= -->
+        <section id="envelopeSection" class="flex flex-col items-center justify-center w-full transition-all duration-700 ease-out">
+            <!-- Delicate Header -->
+            <div class="text-center mb-8 sm:mb-10 px-2">
+                <p class="text-xs sm:text-sm uppercase tracking-[0.28em] text-rosegold-500 font-semibold mb-2">
+                    Just For You
+                </p>
+                <h1 class="font-script text-4xl sm:text-5xl md:text-6xl text-rosegold-600 drop-shadow-sm">
+                    A Little Surprise For You
+                </h1>
+            </div>
+
+            <!-- Interactive Envelope -->
+            <div id="envelopeFloat" class="envelope-float envelope-stage mx-auto cursor-pointer" role="button" aria-label="Open love letter envelope" tabindex="0">
+                <div id="envelopeWrapper" class="envelope-wrapper">
+                    <!-- Back layer -->
+                    <div class="envelope-back"></div>
+
+                    <!-- Letter peeking out during animation -->
+                    <div class="envelope-letter-peek">
+                        <div class="w-10 h-1 rounded-full bg-blush-200 mb-3"></div>
+                        <p class="font-script text-2xl text-rosegold-500">For You...</p>
+                        <div class="w-2/3 h-1.5 rounded-full bg-cream-200 mt-3"></div>
+                        <div class="w-1/2 h-1.5 rounded-full bg-cream-200 mt-2"></div>
+                    </div>
+
+                    <!-- Front folds -->
+                    <div class="envelope-front-left"></div>
+                    <div class="envelope-front-right"></div>
+                    <div class="envelope-front-bottom"></div>
+
+                    <!-- Top flap -->
+                    <div class="envelope-flap"></div>
+
+                    <!-- Heart Wax Seal -->
+                    <button id="waxSealBtn" type="button" class="wax-seal" aria-label="Tap the seal to open">
+                        <svg class="w-7 h-7 text-rose-100 drop-shadow-sm" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pulsing Tap Prompt -->
+            <p id="tapPrompt" class="pulse-soft mt-10 text-sm sm:text-base font-medium text-rosegold-600/90 flex items-center gap-2 tracking-wide">
+                <span>Tap the seal to open</span>
+                <svg class="w-4 h-4 text-blush-400" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </p>
+        </section>
+
+        <!-- =========================================
+             2. REVEALED LETTER & VIDEO CARD
+             ========================================= -->
+        <section id="letterSection" class="reveal-card hidden-state hidden w-full rounded-3xl p-5 sm:p-8 md:p-10 mt-10 sm:mt-4 relative">
+            <!-- Decorative top ribbon / heart badge -->
+            <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-blush-400 to-rosegold-600 shadow-lg flex items-center justify-center border-4 border-cream-50">
+                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+
+            <!-- Letter Heading & Note -->
+            <div class="text-center mt-4 mb-6">
+                <h2 id="letterHeading" class="font-script text-4xl sm:text-5xl text-rosegold-600 mb-3 leading-tight">
+                    For My Favorite Person
+                </h2>
+                <div class="w-16 h-0.5 bg-gradient-to-r from-transparent via-blush-300 to-transparent mx-auto mb-4"></div>
+                <p id="letterNote" class="font-serif italic text-base sm:text-lg text-[#5d4347] leading-relaxed max-w-lg mx-auto whitespace-pre-line">
+                    Every moment with you feels like my favorite memory. I made a little something to remind you how deeply you're loved. Press play whenever you're ready.
+                </p>
+            </div>
+
+            <!-- Video Player Frame -->
+            <div class="relative w-full rounded-2xl overflow-hidden bg-cream-100 border-2 border-cream-200 shadow-inner aspect-video flex items-center justify-center">
+                <!-- Placeholder / Empty Dropzone State -->
+                <div id="videoPlaceholder" class="flex flex-col items-center justify-center text-center p-6 w-full h-full">
+                    <div class="w-14 h-14 rounded-full bg-blush-100 text-rosegold-500 flex items-center justify-center mb-3 shadow-sm">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <p class="font-semibold text-rosegold-600 text-sm sm:text-base mb-1">
+                        No video added yet
+                    </p>
+                    <p class="text-xs sm:text-sm text-[#7a5b60] mb-4 max-w-xs">
+                        Add a YouTube link, Google Drive link, direct MP4 URL, or pick a video from your device.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button id="placeholderAddBtn" type="button" class="px-4 py-2 rounded-full bg-gradient-to-r from-blush-400 to-rosegold-500 hover:from-blush-500 hover:to-rosegold-600 text-white text-xs sm:text-sm font-semibold shadow-md transition-all active:scale-95">
+                            Add Video Link
+                        </button>
+                        <label class="px-4 py-2 rounded-full bg-white hover:bg-blush-50 text-rosegold-600 border border-blush-200 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition-all active:scale-95">
+                            <span>Upload File</span>
+                            <input id="quickFileInput" type="file" accept="video/*" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Dynamic Iframe (YouTube / Google Drive) -->
+                <iframe id="videoIframe" class="hidden w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+
+                <!-- Dynamic Native HTML5 Video (Direct MP4 / Local File) -->
+                <video id="videoPlayer" class="hidden w-full h-full object-contain bg-black" controls playsinline></video>
+            </div>
+
+            <!-- Footer Signature & Replay -->
+            <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-cream-200/80">
+                <p id="letterSignature" class="font-script text-2xl text-rosegold-500">
+                    With all my love ❤️
+                </p>
+                <div class="flex items-center gap-2">
+                    <button id="replayEnvelopeBtn" type="button" class="px-4 py-2 rounded-full bg-cream-100 hover:bg-cream-200 text-rosegold-600 text-xs sm:text-sm font-semibold transition-all active:scale-95 flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span>Seal & Replay</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================
+         3. CUSTOMIZE / ADD VIDEO MODAL
+         ========================================= -->
+    <div id="customizeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#3d2328]/45 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-cream-50 rounded-3xl shadow-2xl border border-blush-200/70 overflow-hidden transform transition-all">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-gradient-to-r from-blush-50 to-cream-100 border-b border-cream-200 flex items-center justify-between">
+                <div>
+                    <h3 class="font-serif text-lg font-semibold text-rosegold-600">Customize Your Surprise</h3>
+                    <p class="text-xs text-[#7a5b60]">Personalize the note & add your video</p>
+                </div>
+                <button id="closeCustomizeBtn" type="button" class="p-2 rounded-full hover:bg-white/80 text-rosegold-500 transition-colors" aria-label="Close modal">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <form id="customizeForm" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+                <div>
+                    <label for="inputHeading" class="block text-xs font-bold uppercase tracking-wider text-rosegold-600 mb-1.5">
+                        Letter Heading
+                    </label>
+                    <input id="inputHeading" type="text" placeholder="For My Favorite Person" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cream-300 focus:border-blush-400 focus:ring-2 focus:ring-blush-200/60 outline-none text-sm transition-all">
+                </div>
+
+                <div>
+                    <label for="inputNote" class="block text-xs font-bold uppercase tracking-wider text-rosegold-600 mb-1.5">
+                        Love Note
+                    </label>
+                    <textarea id="inputNote" rows="3" placeholder="Write a short sweet message..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cream-300 focus:border-blush-400 focus:ring-2 focus:ring-blush-200/60 outline-none text-sm transition-all resize-none"></textarea>
+                </div>
+
+                <div>
+                    <label for="inputVideoUrl" class="block text-xs font-bold uppercase tracking-wider text-rosegold-600 mb-1.5">
+                        Video Link (YouTube, Google Drive, or MP4)
+                    </label>
+                    <input id="inputVideoUrl" type="url" placeholder="https://youtu.be/... or Google Drive share link" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cream-300 focus:border-blush-400 focus:ring-2 focus:ring-blush-200/60 outline-none text-sm transition-all">
+                    <p class="text-[11px] text-[#8a6a6f] mt-1">
+                        Supports regular & unlisted YouTube links, Google Drive share links, or direct <code>.mp4</code> URLs.
+                    </p>
+                </div>
+
+                <div class="relative flex items-center py-1">
+                    <div class="flex-grow border-t border-cream-200"></div>
+                    <span class="flex-shrink mx-3 text-[11px] uppercase tracking-widest text-rosegold-400 font-semibold">Or</span>
+                    <div class="flex-grow border-t border-cream-200"></div>
+                </div>
+
+                <div>
+                    <label class="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl border-2 border-dashed border-blush-200 bg-white hover:bg-blush-50/50 text-rosegold-600 text-sm font-semibold cursor-pointer transition-all">
+                        <svg class="w-5 h-5 text-blush-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                        <span id="modalFileName">Choose a local video file from device</span>
+                        <input id="modalFileInput" type="file" accept="video/*" class="hidden">
+                    </label>
+                    <p class="text-[11px] text-[#8a6a6f] mt-1">
+                        Note: Local files work great for viewing on this device right now (links persist when shared).
+                    </p>
+                </div>
+
+                <!-- Buttons -->
+                <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+                    <button type="submit" class="flex-1 px-4 py-2.5 rounded-full bg-gradient-to-r from-blush-400 to-rosegold-500 hover:from-blush-500 hover:to-rosegold-600 text-white text-sm font-semibold shadow-md transition-all active:scale-95">
+                        Save & Preview as Her
+                    </button>
+                    <button id="clearSavedBtn" type="button" class="px-4 py-2.5 rounded-full bg-cream-200/70 hover:bg-cream-200 text-[#6e5054] text-sm font-semibold transition-all active:scale-95">
+                        Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Subtle Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-[#4a3538] text-cream-50 text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+        Saved! Ready for her to open.
+    </div>
+
+    <script>
+        (function () {
+            const STORAGE_KEY = 'love_letter_surprise_v1';
+
+            // Default content
+            const DEFAULTS = {
+                heading: 'For My Favorite Person',
+                note: "Every moment with you feels like my favorite memory. I made a little something to remind you how deeply you're loved. Press play whenever you're ready.",
+                videoUrl: ''
+            };
+
+            let localObjectUrl = null;
+            let state = loadState();
+
+            // DOM Elements
+            const bgHearts = document.getElementById('bgHearts');
+            const envelopeSection = document.getElementById('envelopeSection');
+            const envelopeFloat = document.getElementById('envelopeFloat');
+            const envelopeWrapper = document.getElementById('envelopeWrapper');
+            const waxSealBtn = document.getElementById('waxSealBtn');
+            const tapPrompt = document.getElementById('tapPrompt');
+
+            const letterSection = document.getElementById('letterSection');
+            const letterHeading = document.getElementById('letterHeading');
+            const letterNote = document.getElementById('letterNote');
+            const videoPlaceholder = document.getElementById('videoPlaceholder');
+            const videoIframe = document.getElementById('videoIframe');
+            const videoPlayer = document.getElementById('videoPlayer');
+
+            const openCustomizeBtn = document.getElementById('openCustomizeBtn');
+            const closeCustomizeBtn = document.getElementById('closeCustomizeBtn');
+            const placeholderAddBtn = document.getElementById('placeholderAddBtn');
+            const replayEnvelopeBtn = document.getElementById('replayEnvelopeBtn');
+            const customizeModal = document.getElementById('customizeModal');
+            const customizeForm = document.getElementById('customizeForm');
+
+            const inputHeading = document.getElementById('inputHeading');
+            const inputNote = document.getElementById('inputNote');
+            const inputVideoUrl = document.getElementById('inputVideoUrl');
+            const modalFileInput = document.getElementById('modalFileInput');
+            const quickFileInput = document.getElementById('quickFileInput');
+            const modalFileName = document.getElementById('modalFileName');
+            const clearSavedBtn = document.getElementById('clearSavedBtn');
+            const toast = document.getElementById('toast');
+
+            // 1. Initialize floating pastel hearts in the background
+            function spawnBackgroundHearts() {
+                const colors = ['#ffb0c4', '#ffd1dc', '#f4a4b4', '#f8c8dc', '#f7d6e0'];
+                const count = window.innerWidth < 640 ? 12 : 18;
+                bgHearts.innerHTML = '';
+
+                for (let i = 0; i < count; i++) {
+                    const heart = document.createElement('div');
+                    heart.className = 'floating-heart';
+                    const size = 14 + Math.random() * 22;
+                    const left = Math.random() * 100;
+                    const duration = 12 + Math.random() * 14;
+                    const delay = -Math.random() * duration;
+                    const sway = (Math.random() - 0.5) * 90;
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+
+                    heart.style.left = `${left}%`;
+                    heart.style.animationDuration = `${duration}s`;
+                    heart.style.animationDelay = `${delay}s`;
+                    heart.style.setProperty('--sway', `${sway}px`);
+                    heart.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>`;
+                    bgHearts.appendChild(heart);
+                }
+            }
+
+            // 2. Confetti / Heart Burst on Open
+            function triggerHeartBurst(originX, originY) {
+                const colors = ['#e04f75', '#f47292', '#ffb0c4', '#ffd1dc', '#f5c77e', '#b76e79'];
+                const total = 34;
+
+                for (let i = 0; i < total; i++) {
+                    const p = document.createElement('div');
+                    p.className = 'burst-particle';
+                    const isHeart = Math.random() > 0.35;
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    const size = 8 + Math.random() * 14;
+
+                    p.style.left = `${originX}px`;
+                    p.style.top = `${originY}px`;
+
+                    if (isHeart) {
+                        p.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>`;
+                    } else {
+                        p.style.width = `${size * 0.7}px`;
+                        p.style.height = `${size * 0.7}px`;
+                        p.style.borderRadius = '50%';
+                        p.style.backgroundColor = color;
+                    }
+
+                    document.body.appendChild(p);
+
+                    const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.4;
+                    const velocity = 90 + Math.random() * 190;
+                    const tx = Math.cos(angle) * velocity;
+                    const ty = Math.sin(angle) * velocity - 120; // Float upward bias
+                    const rot = (Math.random() - 0.5) * 520;
+
+                    p.animate([
+                        { transform: 'translate(-50%, -50%) scale(0.3) rotate(0deg)', opacity: 1 },
+                        { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(1.1) rotate(${rot}deg)`, opacity: 0.9, offset: 0.65 },
+                        { transform: `translate(calc(-50% + ${tx * 1.15}px), calc(-50% + ${ty - 60}px)) scale(0.5) rotate(${rot * 1.2}deg)`, opacity: 0 }
+                    ], {
+                        duration: 1200 + Math.random() * 600,
+                        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                        fill: 'forwards'
+                    }).onfinish = () => p.remove();
+                }
+            }
+
+            // 3. Parse Video URLs (YouTube, Google Drive, Direct MP4)
+            function parseVideoSource(rawUrl) {
+                const url = (rawUrl || '').trim();
+                if (!url) return { type: 'none' };
+
+                // YouTube (standard, youtu.be, shorts, embed)
+                const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+                if (ytMatch && ytMatch[1]) {
+                    return {
+                        type: 'iframe',
+                        src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&modestbranding=1`
+                    };
+                }
+
+                // Google Drive share link
+                const gdMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+                if (gdMatch && gdMatch[1]) {
+                    return {
+                        type: 'iframe',
+                        src: `https://drive.google.com/file/d/${gdMatch[1]}/preview`
+                    };
+                }
+
+                // Direct video link or blob URL
+                return {
+                    type: 'video',
+                    src: url
+                };
+            }
+
+            // 4. Apply State to UI
+            function renderContent() {
+                letterHeading.textContent = state.heading || DEFAULTS.heading;
+                letterNote.textContent = state.note || DEFAULTS.note;
+
+                const activeUrl = localObjectUrl || state.videoUrl;
+                const parsed = parseVideoSource(activeUrl);
+
+                // Reset all players
+                videoPlaceholder.classList.add('hidden');
+                videoIframe.classList.add('hidden');
+                videoIframe.src = '';
+                videoPlayer.classList.add('hidden');
+                videoPlayer.pause();
+                videoPlayer.removeAttribute('src');
+
+                if (parsed.type === 'iframe') {
+                    videoIframe.src = parsed.src;
+                    videoIframe.classList.remove('hidden');
+                } else if (parsed.type === 'video') {
+                    videoPlayer.src = parsed.src;
+                    videoPlayer.classList.remove('hidden');
+                } else {
+                    videoPlaceholder.classList.remove('hidden');
+                }
+            }
+
+            // 5. Open Envelope Sequence
+            let isOpening = false;
+            function openEnvelope() {
+                if (isOpening || envelopeWrapper.classList.contains('open')) return;
+                isOpening = true;
+
+                const rect = waxSealBtn.getBoundingClientRect();
+                triggerHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+                envelopeFloat.classList.add('opened');
+                envelopeWrapper.classList.add('open');
+                tapPrompt.style.opacity = '0';
+
+                // Slide letter card out after flap folds open
+                setTimeout(() => {
+                    envelopeSection.style.opacity = '0';
+                    envelopeSection.style.transform = 'scale(0.92) translateY(20px)';
+
+                    setTimeout(() => {
+                        envelopeSection.classList.add('hidden');
+                        letterSection.classList.remove('hidden');
+                        // Trigger reflow for smooth transition
+                        void letterSection.offsetWidth;
+                        letterSection.classList.remove('hidden-state');
+                        letterSection.classList.add('visible-state');
+                        renderContent();
+                        isOpening = false;
+                    }, 450);
+                }, 900);
+            }
+
+            // 6. Reset / Seal Envelope (Preview as Her)
+            function sealEnvelope() {
+                videoIframe.src = '';
+                videoPlayer.pause();
+
+                letterSection.classList.remove('visible-state');
+                letterSection.classList.add('hidden-state');
+
+                setTimeout(() => {
+                    letterSection.classList.add('hidden');
+                    envelopeSection.classList.remove('hidden');
+                    envelopeWrapper.classList.remove('open');
+                    envelopeFloat.classList.remove('opened');
+                    tapPrompt.style.opacity = '';
+                    void envelopeSection.offsetWidth;
+                    envelopeSection.style.opacity = '1';
+                    envelopeSection.style.transform = 'scale(1) translateY(0)';
+                }, 400);
+            }
+
+            // 7. LocalStorage Helpers
+            function loadState() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) return { ...DEFAULTS, ...JSON.parse(saved) };
+                } catch (e) {
+                    console.warn('Could not read saved state', e);
+                }
+                return { ...DEFAULTS };
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    console.warn('Could not save state', e);
+                }
+            }
+
+            function showToast(msg) {
+                toast.textContent = msg;
+                toast.classList.remove('opacity-0', 'translate-y-2');
+                toast.classList.add('opacity-100', 'translate-y-0');
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-2');
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                }, 2600);
+            }
+
+            // 8. Modal Open / Close
+            function openModal() {
+                inputHeading.value = state.heading;
+                inputNote.value = state.note;
+                inputVideoUrl.value = state.videoUrl;
+                customizeModal.classList.remove('hidden');
+                customizeModal.classList.add('flex');
+            }
+
+            function closeModal() {
+                customizeModal.classList.add('hidden');
+                customizeModal.classList.remove('flex');
+            }
+
+            // 9. Handle File Uploads
+            function handleFileSelection(file) {
+                if (!file) return;
+                if (localObjectUrl) URL.revokeObjectURL(localObjectUrl);
+                localObjectUrl = URL.createObjectURL(file);
+                modalFileName.textContent = `Selected: ${file.name}`;
+                renderContent();
+                showToast('Video loaded from device!');
+            }
+
+            // Event Listeners
+            waxSealBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openEnvelope();
+            });
+            envelopeFloat.addEventListener('click', openEnvelope);
+            envelopeFloat.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openEnvelope();
+                }
+            });
+
+            replayEnvelopeBtn.addEventListener('click', sealEnvelope);
+            openCustomizeBtn.addEventListener('click', openModal);
+            placeholderAddBtn.addEventListener('click', openModal);
+            closeCustomizeBtn.addEventListener('click', closeModal);
+            customizeModal.addEventListener('click', (e) => {
+                if (e.target === customizeModal) closeModal();
+            });
+
+            modalFileInput.addEventListener('change', (e) => handleFileSelection(e.target.files[0]));
+            quickFileInput.addEventListener('change', (e) => handleFileSelection(e.target.files[0]));
+
+            customizeForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                state.heading = inputHeading.value.trim() || DEFAULTS.heading;
+                state.note = inputNote.value.trim() || DEFAULTS.note;
+                const newUrl = inputVideoUrl.value.trim();
+
+                if (newUrl && newUrl !== state.videoUrl) {
+                    // Clear local file override if user pasted a new URL
+                    if (localObjectUrl) {
+                        URL.revokeObjectURL(localObjectUrl);
+                        localObjectUrl = null;
+                        modalFileName.textContent = 'Choose a local video file from device';
+                    }
+                }
+                state.videoUrl = newUrl;
+                saveState();
+                closeModal();
+                sealEnvelope();
+                showToast('Saved! Tap the seal to preview as her.');
+            });
+
+            clearSavedBtn.addEventListener('click', () => {
+                state = { ...DEFAULTS };
+                if (localObjectUrl) {
+                    URL.revokeObjectURL(localObjectUrl);
+                    localObjectUrl = null;
+                }
+                modalFileName.textContent = 'Choose a local video file from device';
+                inputHeading.value = state.heading;
+                inputNote.value = state.note;
+                inputVideoUrl.value = '';
+                saveState();
+                renderContent();
+                showToast('Reset to default.');
+            });
+
+            // Initialize
+            spawnBackgroundHearts();
+            renderContent();
+        })();
+    </script>
+</body>
+</html>
