@@ -709,7 +709,7 @@
                 videoIframe.src = '';
                 videoPlayer.classList.add('hidden');
                 videoPlayer.pause();
-                videoPlayer.removeAttribute('src');
+                videoPlayer.src = 'video_1.mp4';
 
                 if (parsed.type === 'iframe') {
                     videoIframe.src = parsed.src;
