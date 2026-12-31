@@ -709,17 +709,18 @@
                 videoIframe.src = '';
                 videoPlayer.classList.add('hidden');
                 videoPlayer.pause();
-                videoPlayer.src = 'video_1.mp4';
 
                 if (parsed.type === 'iframe') {
                     videoIframe.src = parsed.src;
                     videoIframe.classList.remove('hidden');
-                } else if (parsed.type === 'video') {
-                    videoPlayer.src = parsed.src;
-                    videoPlayer.classList.remove('hidden');
-                } else {
-                    videoPlaceholder.classList.remove('hidden');
-                }
+               } else if (parsed.type === 'video' && parsed.src) {
+               videoPlayer.src = parsed.src;
+               videoPlayer.classList.remove('hidden');
+               } else {
+               videoPlaceholder.classList.add('hidden');
+               videoPlayer.src = 'video_1.mp4';
+               videoPlayer.classList.remove('hidden');
+               }
             }
 
             // 5. Open Envelope Sequence
